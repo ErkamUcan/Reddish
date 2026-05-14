@@ -1,0 +1,6 @@
+@Reddish.api_HostAddress = http://localhost:5094
+
+GET {{Reddish.api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

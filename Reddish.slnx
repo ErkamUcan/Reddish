@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Reddish.Api/Reddish.api.csproj" />
+    <Project Path="src/Reddish.Application/Reddish.Application.csproj" />
+    <Project Path="src/Reddish.Domain/Reddish.Domain.csproj" />
+    <Project Path="src/Reddish.Infrastructure/Reddish.Infrastructure.csproj" />
+  </Folder>
+</Solution>

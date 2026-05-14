@@ -1,0 +1,10 @@
+using Reddish.Domain.Enums;
+
+namespace Reddish.Application.DTOs.StudySession;
+
+public class StartStudySessionRequest
+{
+    public Guid CategoryId { get; set; }
+    public string Title { get; set; } = string.Empty;
+    public SessionMode Mode { get; set; }
+}

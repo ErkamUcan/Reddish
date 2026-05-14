@@ -1,0 +1,20 @@
+namespace Reddish.Application.DTOs.Dashboard;
+
+public class DashboardSummaryResponse
+{
+    public int TotalSessions { get; set; }
+
+    public int TotalFocusMinutes { get; set; }
+
+    public int TodayFocusMinutes { get; set; }
+
+    public int ThisWeekFocusMinutes { get; set; }
+
+    public int ThisMonthFocusMinutes { get; set; }
+
+    public List<DailyFocusResponse> Last7Days { get; set; } = [];
+
+    public List<CategoryBreakdownResponse> CategoryBreakdown { get; set; } = [];
+
+    public List<RecentSessionResponse> RecentSessions { get; set; } = [];
+}

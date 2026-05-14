@@ -1,0 +1,209 @@
+using Reddish.Application.DTOs.StudySession;
+using Reddish.Application.Interfaces;
+using Reddish.Domain.Entities;
+using Reddish.Application.Common.Exceptions;
+using Reddish.Application.Common.Responses;
+
+namespace Reddish.Application.Services;
+
+public class StudySessionService
+{
+    private readonly IStudySessionRepository _studySessionRepository;
+    private readonly ICategoryRepository _categoryRepository;
+
+    public StudySessionService(
+        IStudySessionRepository studySessionRepository,
+        ICategoryRepository categoryRepository)
+    {
+        _studySessionRepository = studySessionRepository;
+        _categoryRepository = categoryRepository;
+    }
+
+    public async Task<StudySessionResponse> CreateAsync(Guid userId, CreateStudySessionRequest request)
+    {
+        var category = await _categoryRepository.GetByIdAsync(request.CategoryId);
+
+        if (category == null)
+            throw new NotFoundException("Category not found");
+
+        if (category.UserId != userId)
+            throw new UnauthorizedException("Forbidden");
+
+        if (request.EndedAtUtc <= request.StartedAtUtc)
+            throw new InvalidOperationException("End time must be after start time");
+
+        var duration = (int)(request.EndedAtUtc - request.StartedAtUtc).TotalMinutes;
+
+        if (duration <= 0)
+            throw new BadRequestException("Duration must be greater than zero");
+
+        if (duration > 720)
+            throw new BadRequestException("Study session cannot be longer than 12 hours");
+
+        var session = new StudySession
+        {
+            UserId = userId,
+            CategoryId = request.CategoryId,
+            Title = request.Title,
+            Mode = request.Mode,
+            StartedAtUtc = request.StartedAtUtc,
+            EndedAtUtc = request.EndedAtUtc,
+            DurationInMinutes = duration
+        };
+
+        await _studySessionRepository.AddAsync(session);
+        await _studySessionRepository.SaveChangesAsync();
+
+        return MapToResponse(session);
+    }
+
+    public async Task<PagedResponse<StudySessionResponse>> GetAllAsync(
+    Guid userId,
+    StudySessionQueryRequest query)
+    {
+        if (query.Page <= 0)
+            query.Page = 1;
+
+        if (query.PageSize <= 0 || query.PageSize > 100)
+            query.PageSize = 10;
+
+        var sessions = await _studySessionRepository
+            .GetFilteredAsync(userId, query);
+
+        var totalCount = await _studySessionRepository
+            .CountFilteredAsync(userId, query);
+
+        return new PagedResponse<StudySessionResponse>
+        {
+            Items = sessions.Select(MapToResponse).ToList(),
+            Page = query.Page,
+            PageSize = query.PageSize,
+            TotalCount = totalCount
+        };
+    }
+
+    private static StudySessionResponse MapToResponse(StudySession session)
+    {
+        return new StudySessionResponse
+        {
+            Id = session.Id,
+            CategoryId = session.CategoryId,
+            Title = session.Title,
+            Mode = session.Mode,
+            StartedAtUtc = session.StartedAtUtc,
+            EndedAtUtc = session.EndedAtUtc,
+            DurationInMinutes = session.DurationInMinutes,
+            CreatedAt = session.CreatedAt
+        };
+    }
+
+    public async Task<StudySessionResponse> GetByIdAsync(Guid userId, Guid sessionId)
+    {
+        var session = await _studySessionRepository.GetByIdAsync(sessionId)
+                      ?? throw new NotFoundException("Study session not found");
+
+        if (session.UserId != userId)
+            throw new UnauthorizedException("Forbidden");
+
+        return MapToResponse(session);
+    }
+
+    public async Task<StudySessionResponse> UpdateAsync(Guid userId, Guid sessionId, CreateStudySessionRequest request)
+    {
+        var session = await _studySessionRepository.GetByIdAsync(sessionId)
+                      ?? throw new NotFoundException("Study session not found");
+
+        if (session.UserId != userId)
+            throw new UnauthorizedException("Forbidden");
+
+        var category = await _categoryRepository.GetByIdAsync(request.CategoryId);
+
+        if (category == null)
+            throw new NotFoundException("Category not found");
+
+        if (category.UserId != userId)
+            throw new UnauthorizedException("Forbidden");
+
+        if (request.EndedAtUtc <= request.StartedAtUtc)
+            throw new InvalidOperationException("End time must be after start time");
+
+        session.CategoryId = request.CategoryId;
+        session.Title = request.Title;
+        session.Mode = request.Mode;
+        session.StartedAtUtc = request.StartedAtUtc;
+        session.EndedAtUtc = request.EndedAtUtc;
+        session.DurationInMinutes = (int)(request.EndedAtUtc - request.StartedAtUtc).TotalMinutes;
+
+        await _studySessionRepository.SaveChangesAsync();
+
+        return MapToResponse(session);
+    }
+
+    public async Task DeleteAsync(Guid userId, Guid sessionId)
+    {
+        var session = await _studySessionRepository.GetByIdAsync(sessionId)
+                      ?? throw new NotFoundException("Study session not found");
+
+        if (session.UserId != userId)
+            throw new UnauthorizedException("Forbidden");
+
+        _studySessionRepository.Remove(session);
+        await _studySessionRepository.SaveChangesAsync();
+    }
+
+    public async Task<StudySessionResponse> StartAsync(Guid userId, StartStudySessionRequest request)
+    {
+        var category = await _categoryRepository.GetByIdAsync(request.CategoryId);
+
+        if (category == null)
+            throw new NotFoundException("Category not found");
+
+        if (category.UserId != userId)
+            throw new UnauthorizedException("Forbidden");
+
+        var session = new StudySession
+        {
+            UserId = userId,
+            CategoryId = request.CategoryId,
+            Title = request.Title,
+            Mode = request.Mode,
+            StartedAtUtc = DateTime.UtcNow,
+            EndedAtUtc = null,
+            DurationInMinutes = 0
+        };
+
+        await _studySessionRepository.AddAsync(session);
+        await _studySessionRepository.SaveChangesAsync();
+
+        return MapToResponse(session);
+    }
+
+    public async Task<StudySessionResponse> StopAsync(Guid userId, Guid sessionId)
+    {
+        var session = await _studySessionRepository.GetByIdAsync(sessionId)
+                      ?? throw new NotFoundException("Study session not found");
+
+        if (session.UserId != userId)
+            throw new UnauthorizedException("Forbidden");
+
+        if (session.EndedAtUtc != null)
+            throw new ConflictException("Study session already ended");
+
+        session.EndedAtUtc = DateTime.UtcNow;
+
+        var duration = (int)(session.EndedAtUtc.Value - session.StartedAtUtc).TotalMinutes;
+
+        if (duration <= 0)
+            duration = 1;
+
+        if (duration > 720)
+            throw new BadRequestException("Study session cannot be longer than 12 hours");
+
+        session.DurationInMinutes = duration;
+
+        await _studySessionRepository.SaveChangesAsync();
+
+        return MapToResponse(session);
+    }
+
+}
