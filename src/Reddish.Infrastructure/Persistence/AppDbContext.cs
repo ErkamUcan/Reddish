@@ -14,6 +14,7 @@ public class AppDbContext : DbContext
     public DbSet<StudySession> StudySessions => Set<StudySession>();
     public DbSet<UserSettings> UserSettings => Set<UserSettings>();
     public DbSet<Quote> Quotes => Set<Quote>();
+    public DbSet<RefreshToken> RefreshTokens { get; set; }
 }
 
 //aşama 12'deyiz

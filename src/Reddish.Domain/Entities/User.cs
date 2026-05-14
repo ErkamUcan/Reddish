@@ -9,5 +9,6 @@ namespace Reddish.Domain.Entities
         public string PasswordHash { get; set; } = string.Empty;
         public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
         public string Role { get; set; } = "User";
+        public ICollection<RefreshToken> RefreshTokens { get; set; } = [];
     }
 }
