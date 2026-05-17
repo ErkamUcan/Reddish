@@ -17,4 +17,10 @@ public class DashboardSummaryResponse
     public List<CategoryBreakdownResponse> CategoryBreakdown { get; set; } = [];
 
     public List<RecentSessionResponse> RecentSessions { get; set; } = [];
+
+    public int DailyGoalMinutes { get; set; }
+
+    public double DailyGoalProgressPercentage { get; set; }
+
+    public bool DailyGoalCompleted { get; set; }
 }

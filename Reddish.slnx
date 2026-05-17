@@ -5,4 +5,7 @@
     <Project Path="src/Reddish.Domain/Reddish.Domain.csproj" />
     <Project Path="src/Reddish.Infrastructure/Reddish.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Reddish.Tests/Reddish.Tests.csproj" />
+  </Folder>
 </Solution>

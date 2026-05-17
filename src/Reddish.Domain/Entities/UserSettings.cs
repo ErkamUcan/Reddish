@@ -5,8 +5,18 @@ namespace Reddish.Domain.Entities;
 public class UserSettings : BaseEntity
 {
     public Guid UserId { get; set; }
-    public bool MotivationalQuotesEnabled { get; set; } = true;
-    public int PrefferedPomodoroMinutes { get; set; } = 25;
-    public int PrefferedShortBreakMinutes { get; set; } = 5;
-}
 
+    public bool MotivationalQuotesEnabled { get; set; } = true;
+
+    public int PreferredPomodoroMinutes { get; set; } = 25;
+
+    public int PreferredShortBreakMinutes { get; set; } = 5;
+
+    public int PreferredLongBreakMinutes { get; set; } = 15;
+
+    public int DailyGoalMinutes { get; set; } = 120;
+
+    public bool SoundEnabled { get; set; } = true;
+
+    public User? User { get; set; }
+}

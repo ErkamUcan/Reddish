@@ -166,19 +166,30 @@ namespace Reddish.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("DailyGoalMinutes")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("MotivationalQuotesEnabled")
                         .HasColumnType("boolean");
 
-                    b.Property<int>("PrefferedPomodoroMinutes")
+                    b.Property<int>("PreferredLongBreakMinutes")
                         .HasColumnType("integer");
 
-                    b.Property<int>("PrefferedShortBreakMinutes")
+                    b.Property<int>("PreferredPomodoroMinutes")
                         .HasColumnType("integer");
+
+                    b.Property<int>("PreferredShortBreakMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("SoundEnabled")
+                        .HasColumnType("boolean");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("UserId");
 
                     b.ToTable("UserSettings");
                 });
@@ -203,6 +214,17 @@ namespace Reddish.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("Reddish.Domain.Entities.UserSettings", b =>
+                {
+                    b.HasOne("Reddish.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Reddish.Domain.Entities.User", b =>

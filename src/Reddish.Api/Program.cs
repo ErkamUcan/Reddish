@@ -64,6 +64,8 @@ builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<IStudySessionRepository, StudySessionRepository>();
 builder.Services.AddScoped<StudySessionService>();
 builder.Services.AddScoped<DashboardService>();
+builder.Services.AddScoped<ISettingsRepository, SettingsRepository>();
+builder.Services.AddScoped<SettingsService>();
 
 // ─────────────────────────────────────────────
 // OpenAPI (native .NET 10)
