@@ -13,6 +13,7 @@ using FluentValidation;
 using FluentValidation.AspNetCore;
 using Reddish.Application.Validators;
 using Serilog;
+using Reddish.Infrastructure.Persistence.Seed;
 
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
@@ -66,6 +67,8 @@ builder.Services.AddScoped<StudySessionService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<ISettingsRepository, SettingsRepository>();
 builder.Services.AddScoped<SettingsService>();
+builder.Services.AddScoped<IQuoteRepository, QuoteRepository>();
+builder.Services.AddScoped<QuoteService>();
 
 // ─────────────────────────────────────────────
 // OpenAPI (native .NET 10)
@@ -143,6 +146,12 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider
+        .GetRequiredService<AppDbContext>();
 
+    await QuoteSeeder.SeedAsync(context);
+}
 
 app.Run();

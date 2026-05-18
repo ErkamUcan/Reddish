@@ -122,4 +122,20 @@ public class AuthService : IAuthService
             ExpiresAtUtc = DateTime.UtcNow.AddDays(30)
         };
     }
+
+    public async Task LogoutAsync(LogoutRequest request)
+    {
+        var refreshToken = await _refreshTokenRepository
+            .GetByTokenAsync(request.RefreshToken);
+
+        if (refreshToken == null)
+            throw new UnauthorizedException("Invalid refresh token");
+
+        if (refreshToken.IsRevoked)
+            throw new ConflictException("Refresh token already revoked");
+
+        refreshToken.RevokedAtUtc = DateTime.UtcNow;
+
+        await _refreshTokenRepository.SaveChangesAsync();
+    }
 }

@@ -16,6 +16,12 @@ public class CategoryService
 
     public async Task<CategoryResponse> CreateAsync(Guid userId, CreateCategoryRequest request)
     {
+        var exists = await _categoryRepository
+            .ExistsByNameAsync(userId, request.Name);
+
+        if (exists)
+            throw new ConflictException("Category already exists");
+
         var category = new Category
         {
             Name = request.Name,
@@ -23,6 +29,7 @@ public class CategoryService
         };
 
         await _categoryRepository.AddAsync(category);
+
         await _categoryRepository.SaveChangesAsync();
 
         return new CategoryResponse
@@ -88,4 +95,5 @@ public class CategoryService
             Name = category.Name
         };
     }
+
 }

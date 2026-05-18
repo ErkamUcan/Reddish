@@ -41,4 +41,11 @@ public class CategoryRepository : ICategoryRepository
     {
         await _context.SaveChangesAsync();
     }
+    public async Task<bool> ExistsByNameAsync(Guid userId, string name)
+    {
+        return await _context.Categories
+            .AnyAsync(c =>
+                c.UserId == userId &&
+                c.Name.ToLower() == name.ToLower());
+    }
 }

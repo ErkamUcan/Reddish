@@ -10,4 +10,5 @@ public interface ICategoryRepository
 
     Task<Category?> GetByIdAsync(Guid id);
     void Remove(Category category);
+    Task<bool> ExistsByNameAsync(Guid userId, string name);
 }
