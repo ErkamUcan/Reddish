@@ -1,4 +1,5 @@
 using Reddish.Application.Common.Exceptions;
+using Reddish.Application.Common.Responses;
 
 namespace Reddish.Api.Middleware;
 
@@ -28,10 +29,9 @@ public class ExceptionMiddleware
             context.Response.ContentType = "application/json";
             context.Response.StatusCode = ex.StatusCode;
 
-            await context.Response.WriteAsJsonAsync(new
+            await context.Response.WriteAsJsonAsync(new ErrorResponse
             {
-                success = false,
-                message = ex.Message
+                Message = ex.Message
             });
         }
         catch (Exception ex)
@@ -39,12 +39,11 @@ public class ExceptionMiddleware
             _logger.LogError(ex, "Unhandled exception occurred");
 
             context.Response.ContentType = "application/json";
-            context.Response.StatusCode = 500;
+            context.Response.StatusCode = StatusCodes.Status500InternalServerError;
 
-            await context.Response.WriteAsJsonAsync(new
+            await context.Response.WriteAsJsonAsync(new ErrorResponse
             {
-                success = false,
-                message = "Internal server error"
+                Message = "Internal server error"
             });
         }
     }

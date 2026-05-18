@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Reddish.Application.Common.Responses;
 using Reddish.Application.DTOs.Quotes;
 using Reddish.Application.Services;
 
@@ -18,12 +19,15 @@ public class QuotesController : ControllerBase
     [HttpGet("random")]
     [EndpointSummary("Get random quote")]
     [EndpointDescription("Returns a random motivational quote for the user interface.")]
-    [ProducesResponseType(typeof(QuoteResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse<QuoteResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetRandom()
     {
         var result = await _quoteService.GetRandomAsync();
 
-        return Ok(result);
+        return Ok(ApiResponse<QuoteResponse>.Ok(
+            result,
+            "Quote retrieved successfully"
+        ));
     }
 }
