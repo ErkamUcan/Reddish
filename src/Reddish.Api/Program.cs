@@ -14,6 +14,8 @@ using FluentValidation.AspNetCore;
 using Reddish.Application.Validators;
 using Serilog;
 using Reddish.Infrastructure.Persistence.Seed;
+using Microsoft.AspNetCore.Mvc;
+using Reddish.Application.Common.Responses;
 
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
@@ -58,6 +60,28 @@ builder.Services.AddAuthorization();
 // Controllers (Services)
 // ─────────────────────────────────────────────
 builder.Services.AddControllers();
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var errors = context.ModelState
+            .Where(x => x.Value!.Errors.Count > 0)
+            .ToDictionary(
+                kvp => kvp.Key,
+                kvp => kvp.Value!.Errors
+                    .Select(e => e.ErrorMessage)
+                    .ToArray()
+            );
+
+        var response = new ErrorResponse
+        {
+            Message = "Validation failed",
+            Errors = errors
+        };
+
+        return new BadRequestObjectResult(response);
+    };
+});
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();

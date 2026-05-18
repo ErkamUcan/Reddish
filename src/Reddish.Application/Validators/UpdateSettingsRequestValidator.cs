@@ -1,0 +1,29 @@
+using FluentValidation;
+using Reddish.Application.DTOs.Settings;
+
+namespace Reddish.Application.Validators;
+
+public class UpdateSettingsRequestValidator
+    : AbstractValidator<UpdateSettingsRequest>
+{
+    public UpdateSettingsRequestValidator()
+    {
+        RuleFor(x => x.DailyGoalMinutes)
+            .GreaterThan(0)
+            .WithMessage("Daily goal must be greater than 0.")
+            .LessThanOrEqualTo(1440)
+            .WithMessage("Daily goal cannot exceed 1440 minutes.");
+
+        RuleFor(x => x.PreferredPomodoroMinutes)
+            .InclusiveBetween(1, 180)
+            .WithMessage("Pomodoro duration must be between 1 and 180 minutes.");
+
+        RuleFor(x => x.PreferredShortBreakMinutes)
+            .InclusiveBetween(1, 60)
+            .WithMessage("Short break duration must be between 1 and 60 minutes.");
+
+        RuleFor(x => x.PreferredLongBreakMinutes)
+            .InclusiveBetween(1, 120)
+            .WithMessage("Long break duration must be between 1 and 120 minutes.");
+    }
+}
