@@ -23,4 +23,9 @@ public class DashboardSummaryResponse
     public double DailyGoalProgressPercentage { get; set; }
 
     public bool DailyGoalCompleted { get; set; }
+    public int CurrentStreak { get; set; }
+    public int LongestStreak { get; set; }
+    public int WeeklyGoalMinutes { get; set; }
+    public double WeeklyGoalProgressPercentage { get; set; }
+    public bool WeeklyGoalCompleted { get; set; }
 }

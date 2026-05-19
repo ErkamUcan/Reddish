@@ -29,6 +29,7 @@ public class SettingsService
         settings.PreferredShortBreakMinutes = request.PreferredShortBreakMinutes;
         settings.PreferredLongBreakMinutes = request.PreferredLongBreakMinutes;
         settings.DailyGoalMinutes = request.DailyGoalMinutes;
+        settings.WeeklyGoalMinutes = request.WeeklyGoalMinutes;
         settings.SoundEnabled = request.SoundEnabled;
 
         await _settingsRepository.SaveChangesAsync();
@@ -63,6 +64,7 @@ public class SettingsService
             PreferredShortBreakMinutes = settings.PreferredShortBreakMinutes,
             PreferredLongBreakMinutes = settings.PreferredLongBreakMinutes,
             DailyGoalMinutes = settings.DailyGoalMinutes,
+            WeeklyGoalMinutes = settings.WeeklyGoalMinutes,
             SoundEnabled = settings.SoundEnabled
         };
     }

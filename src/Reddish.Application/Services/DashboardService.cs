@@ -20,6 +20,15 @@ public class DashboardService
     {
         var sessions = await _studySessionRepository.GetByUserIdAsync(userId);
 
+        var studyDays = sessions
+            .Select(s => s.StartedAtUtc.Date)
+            .Distinct()
+            .OrderByDescending(d => d)
+            .ToList();
+
+        var currentStreak = CalculateCurrentStreak(studyDays);
+        var longestStreak = CalculateLongestStreak(studyDays);
+
         var settings = await _settingsRepository.GetByUserIdAsync(userId);
 
         var today = DateTime.UtcNow.Date;
@@ -31,6 +40,18 @@ public class DashboardService
             .Sum(s => s.DurationInMinutes);
 
         var dailyGoalMinutes = settings?.DailyGoalMinutes ?? 120;
+
+        var weeklyGoalMinutes = settings?.WeeklyGoalMinutes ?? 600;
+
+        var thisWeekFocusMinutes = sessions
+            .Where(s => s.StartedAtUtc.Date >= weekStart)
+            .Sum(s => s.DurationInMinutes);
+
+        var weeklyGoalProgressPercentage =
+            weeklyGoalMinutes <= 0
+                ? 0
+                : Math.Min(100,
+                    (double)thisWeekFocusMinutes / weeklyGoalMinutes * 100);
 
         var dailyGoalProgressPercentage =
             dailyGoalMinutes <= 0
@@ -82,20 +103,85 @@ public class DashboardService
             TotalFocusMinutes = sessions.Sum(s => s.DurationInMinutes),
 
             TodayFocusMinutes = todayFocusMinutes,
-            ThisWeekFocusMinutes = sessions
-                .Where(s => s.StartedAtUtc.Date >= weekStart)
-                .Sum(s => s.DurationInMinutes),
+
+            ThisWeekFocusMinutes = thisWeekFocusMinutes,
+
             ThisMonthFocusMinutes = sessions
                 .Where(s => s.StartedAtUtc.Date >= monthStart)
                 .Sum(s => s.DurationInMinutes),
+
+            WeeklyGoalMinutes = weeklyGoalMinutes,
+            WeeklyGoalProgressPercentage = weeklyGoalProgressPercentage,
+            WeeklyGoalCompleted = thisWeekFocusMinutes >= weeklyGoalMinutes,
 
             DailyGoalMinutes = dailyGoalMinutes,
             DailyGoalProgressPercentage = dailyGoalProgressPercentage,
             DailyGoalCompleted = todayFocusMinutes >= dailyGoalMinutes,
 
+            CurrentStreak = currentStreak,
+            LongestStreak = longestStreak,
+
             Last7Days = last7Days,
             CategoryBreakdown = categoryBreakdown,
             RecentSessions = recentSessions
         };
+    }
+
+    private static int CalculateCurrentStreak(List<DateTime> studyDays)
+    {
+        if (studyDays.Count == 0)
+            return 0;
+
+        var today = DateTime.UtcNow.Date;
+        var yesterday = today.AddDays(-1);
+
+        var streak = 0;
+
+        var expectedDate = studyDays.Contains(today)
+            ? today
+            : yesterday;
+
+        foreach (var day in studyDays)
+        {
+            if (day == expectedDate)
+            {
+                streak++;
+                expectedDate = expectedDate.AddDays(-1);
+            }
+            else if (day < expectedDate)
+            {
+                break;
+            }
+        }
+
+        return streak;
+    }
+
+    private static int CalculateLongestStreak(List<DateTime> studyDays)
+    {
+        if (studyDays.Count == 0)
+            return 0;
+
+        var orderedDays = studyDays
+            .OrderBy(d => d)
+            .ToList();
+
+        var longest = 1;
+        var current = 1;
+
+        for (var i = 1; i < orderedDays.Count; i++)
+        {
+            if (orderedDays[i] == orderedDays[i - 1].AddDays(1))
+            {
+                current++;
+                longest = Math.Max(longest, current);
+            }
+            else
+            {
+                current = 1;
+            }
+        }
+
+        return longest;
     }
 }

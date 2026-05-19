@@ -25,5 +25,11 @@ public class UpdateSettingsRequestValidator
         RuleFor(x => x.PreferredLongBreakMinutes)
             .InclusiveBetween(1, 120)
             .WithMessage("Long break duration must be between 1 and 120 minutes.");
+
+        RuleFor(x => x.WeeklyGoalMinutes)
+                .GreaterThan(0)
+                .WithMessage("Weekly goal must be greater than 0.")
+                .LessThanOrEqualTo(10080)
+                .WithMessage("Weekly goal cannot exceed 10080 minutes.");
     }
 }

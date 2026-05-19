@@ -7,4 +7,5 @@ public class StartStudySessionRequest
     public Guid CategoryId { get; set; }
     public string Title { get; set; } = string.Empty;
     public SessionMode Mode { get; set; }
+    public string? Notes { get; set; }
 }

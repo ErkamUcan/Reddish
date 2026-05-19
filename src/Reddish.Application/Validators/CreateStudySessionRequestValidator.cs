@@ -12,6 +12,10 @@ public class CreateStudySessionRequestValidator
             .NotEmpty()
             .WithMessage("Category is required.");
 
+        RuleFor(x => x.Notes)
+            .MaximumLength(1000)
+            .WithMessage("Notes must not exceed 1000 characters.");
+
         RuleFor(x => x.Title)
             .NotEmpty()
             .WithMessage("Title is required.")

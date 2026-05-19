@@ -9,4 +9,5 @@ public class CreateStudySessionRequest
     public SessionMode Mode { get; set; }
     public DateTime StartedAtUtc { get; set; }
     public DateTime EndedAtUtc { get; set; }
+    public string? Notes { get; set; }
 }

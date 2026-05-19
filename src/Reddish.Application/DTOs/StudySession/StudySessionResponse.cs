@@ -12,4 +12,9 @@ public class StudySessionResponse
     public DateTime? EndedAtUtc { get; set; }
     public int DurationInMinutes { get; set; }
     public DateTime CreatedAt { get; set; }
+    public string CategoryName { get; set; } = string.Empty;
+    public SessionStatus Status { get; set; }
+    public DateTime? PausedAtUtc { get; set; }
+    public int TotalPausedMinutes { get; set; }
+    public string? Notes { get; set; }
 }

@@ -12,5 +12,7 @@ public interface IStudySessionRepository
     Task SaveChangesAsync();
     Task<List<StudySession>> GetFilteredAsync(Guid userId, StudySessionQueryRequest query);
     Task<int> CountFilteredAsync(Guid userId, StudySessionQueryRequest query);
+    Task<bool> HasActiveSessionAsync(Guid userId);
+    Task<StudySession?> GetActiveSessionAsync(Guid userId);
 
 }

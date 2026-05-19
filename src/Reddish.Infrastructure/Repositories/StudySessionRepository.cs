@@ -80,5 +80,20 @@ public class StudySessionRepository : IStudySessionRepository
         return sessions;
     }
 
+    public async Task<bool> HasActiveSessionAsync(Guid userId)
+    {
+        return await _context.StudySessions
+            .AnyAsync(s => s.UserId == userId && s.EndedAtUtc == null);
+    }
+
+    public async Task<StudySession?> GetActiveSessionAsync(Guid userId)
+    {
+        return await _context.StudySessions
+            .Include(s => s.Category)
+            .FirstOrDefaultAsync(s =>
+                s.UserId == userId &&
+                s.EndedAtUtc == null);
+    }
+
 
 }

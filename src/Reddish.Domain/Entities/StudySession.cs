@@ -9,9 +9,13 @@ public class StudySession : BaseEntity
     public Guid CategoryId { get; set; }
     public string Title { get; set; } = string.Empty;
     public SessionMode Mode { get; set; }
-    public DateTime StartedAtUtc{ get; set; }
+    public DateTime StartedAtUtc { get; set; }
     public DateTime? EndedAtUtc { get; set; }
     public int DurationInMinutes { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public Category? Category { get; set; }
+    public SessionStatus Status { get; set; } = SessionStatus.Completed;
+    public DateTime? PausedAtUtc { get; set; }
+    public int TotalPausedMinutes { get; set; }
+    public string? Notes { get; set; }
 }

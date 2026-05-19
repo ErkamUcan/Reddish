@@ -13,4 +13,5 @@ public class SettingsResponse
     public int DailyGoalMinutes { get; set; }
 
     public bool SoundEnabled { get; set; }
+    public int WeeklyGoalMinutes { get; set; }
 }

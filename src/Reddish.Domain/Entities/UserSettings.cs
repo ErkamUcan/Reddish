@@ -19,4 +19,6 @@ public class UserSettings : BaseEntity
     public bool SoundEnabled { get; set; } = true;
 
     public User? User { get; set; }
+    public int WeeklyGoalMinutes { get; set; } = 600;
+
 }
