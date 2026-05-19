@@ -5,6 +5,7 @@ using Reddish.Application.DTOs.Auth;
 using Reddish.Application.Interfaces;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Reddish.Api.Controllers;
 
@@ -24,6 +25,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("register")]
+    [EnableRateLimiting("AuthPolicy")]
     [EndpointSummary("Register user")]
     [EndpointDescription("Creates a new user account and returns JWT access and refresh tokens.")]
     [ProducesResponseType(typeof(ApiResponse<AuthResponse>), StatusCodes.Status200OK)]
@@ -40,6 +42,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting("AuthPolicy")]
     [EndpointSummary("Login user")]
     [EndpointDescription("Authenticates the user and returns JWT access and refresh tokens.")]
     [ProducesResponseType(typeof(ApiResponse<AuthResponse>), StatusCodes.Status200OK)]
@@ -91,6 +94,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("refresh")]
+    [EnableRateLimiting("AuthPolicy")]
     [EndpointSummary("Refresh access token")]
     [EndpointDescription("Generates a new access token and refresh token using a valid refresh token.")]
     [ProducesResponseType(typeof(ApiResponse<AuthResponse>), StatusCodes.Status200OK)]
