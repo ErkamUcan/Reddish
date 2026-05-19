@@ -177,6 +177,9 @@ namespace Reddish.Infrastructure.Migrations
                     b.Property<int>("DailyGoalMinutes")
                         .HasColumnType("integer");
 
+                    b.Property<int>("MonthlyGoalMinutes")
+                        .HasColumnType("integer");
+
                     b.Property<bool>("MotivationalQuotesEnabled")
                         .HasColumnType("boolean");
 

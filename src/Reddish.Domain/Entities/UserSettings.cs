@@ -20,5 +20,6 @@ public class UserSettings : BaseEntity
 
     public User? User { get; set; }
     public int WeeklyGoalMinutes { get; set; } = 600;
+    public int MonthlyGoalMinutes { get; set; } = 2400;
 
 }

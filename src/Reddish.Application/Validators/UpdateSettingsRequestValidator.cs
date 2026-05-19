@@ -31,5 +31,11 @@ public class UpdateSettingsRequestValidator
                 .WithMessage("Weekly goal must be greater than 0.")
                 .LessThanOrEqualTo(10080)
                 .WithMessage("Weekly goal cannot exceed 10080 minutes.");
+
+        RuleFor(x => x.MonthlyGoalMinutes)
+                .GreaterThan(0)
+                .WithMessage("Monthly goal must be greater than 0.")
+                .LessThanOrEqualTo(44640)
+                .WithMessage("Monthly goal cannot exceed 44640 minutes.");
     }
 }

@@ -43,6 +43,9 @@ public class DashboardService
 
         var weeklyGoalMinutes = settings?.WeeklyGoalMinutes ?? 600;
 
+        var monthlyGoalMinutes = settings?.MonthlyGoalMinutes ?? 2400;
+
+
         var thisWeekFocusMinutes = sessions
             .Where(s => s.StartedAtUtc.Date >= weekStart)
             .Sum(s => s.DurationInMinutes);
@@ -52,6 +55,17 @@ public class DashboardService
                 ? 0
                 : Math.Min(100,
                     (double)thisWeekFocusMinutes / weeklyGoalMinutes * 100);
+
+
+        var thisMonthFocusMinutes = sessions
+            .Where(s => s.StartedAtUtc.Date >= monthStart)
+            .Sum(s => s.DurationInMinutes);
+
+        var monthlyGoalProgressPercentage =
+            monthlyGoalMinutes <= 0
+                ? 0
+                : Math.Min(100,
+                    (double)thisMonthFocusMinutes / monthlyGoalMinutes * 100);
 
         var dailyGoalProgressPercentage =
             dailyGoalMinutes <= 0
@@ -106,9 +120,7 @@ public class DashboardService
 
             ThisWeekFocusMinutes = thisWeekFocusMinutes,
 
-            ThisMonthFocusMinutes = sessions
-                .Where(s => s.StartedAtUtc.Date >= monthStart)
-                .Sum(s => s.DurationInMinutes),
+            ThisMonthFocusMinutes = thisMonthFocusMinutes,
 
             WeeklyGoalMinutes = weeklyGoalMinutes,
             WeeklyGoalProgressPercentage = weeklyGoalProgressPercentage,
@@ -120,6 +132,10 @@ public class DashboardService
 
             CurrentStreak = currentStreak,
             LongestStreak = longestStreak,
+
+            MonthlyGoalMinutes = monthlyGoalMinutes,
+            MonthlyGoalProgressPercentage = monthlyGoalProgressPercentage,
+            MonthlyGoalCompleted = thisMonthFocusMinutes >= monthlyGoalMinutes,
 
             Last7Days = last7Days,
             CategoryBreakdown = categoryBreakdown,

@@ -28,4 +28,7 @@ public class DashboardSummaryResponse
     public int WeeklyGoalMinutes { get; set; }
     public double WeeklyGoalProgressPercentage { get; set; }
     public bool WeeklyGoalCompleted { get; set; }
+    public int MonthlyGoalMinutes { get; set; }
+    public double MonthlyGoalProgressPercentage { get; set; }
+    public bool MonthlyGoalCompleted { get; set; }
 }
