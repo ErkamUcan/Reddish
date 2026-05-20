@@ -17,6 +17,7 @@ using Reddish.Infrastructure.Persistence.Seed;
 using Microsoft.AspNetCore.Mvc;
 using Reddish.Application.Common.Responses;
 using System.Threading.RateLimiting;
+using Serilog;
 
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
