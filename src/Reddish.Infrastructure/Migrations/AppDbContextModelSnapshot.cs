@@ -97,6 +97,9 @@ namespace Reddish.Infrastructure.Migrations
                     b.Property<Guid>("CategoryId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool?>("CompletedPomodoro")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -114,6 +117,9 @@ namespace Reddish.Infrastructure.Migrations
 
                     b.Property<DateTime?>("PausedAtUtc")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("PlannedDurationMinutes")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime>("StartedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -136,6 +142,52 @@ namespace Reddish.Infrastructure.Migrations
                     b.HasIndex("CategoryId");
 
                     b.ToTable("StudySessions");
+                });
+
+            modelBuilder.Entity("Reddish.Domain.Entities.TaskItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("CategoryId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CompletedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("DueDateUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("EstimatedMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("TaskItems");
                 });
 
             modelBuilder.Entity("Reddish.Domain.Entities.User", b =>
@@ -195,6 +247,9 @@ namespace Reddish.Infrastructure.Migrations
                     b.Property<bool>("SoundEnabled")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("StreakTargetMinutes")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");
 
@@ -228,6 +283,23 @@ namespace Reddish.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("Reddish.Domain.Entities.TaskItem", b =>
+                {
+                    b.HasOne("Reddish.Domain.Entities.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId");
+
+                    b.HasOne("Reddish.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Reddish.Domain.Entities.UserSettings", b =>

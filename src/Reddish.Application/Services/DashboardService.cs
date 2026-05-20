@@ -20,16 +20,19 @@ public class DashboardService
     {
         var sessions = await _studySessionRepository.GetByUserIdAsync(userId);
 
-        var studyDays = sessions
-            .Select(s => s.StartedAtUtc.Date)
-            .Distinct()
+        var settings = await _settingsRepository.GetByUserIdAsync(userId);
+
+        var streakTargetMinutes = settings?.StreakTargetMinutes ?? 30;
+
+        var qualifiedStudyDays = sessions
+            .GroupBy(s => s.StartedAtUtc.Date)
+            .Where(g => g.Sum(s => s.DurationInMinutes) >= streakTargetMinutes)
+            .Select(g => g.Key)
             .OrderByDescending(d => d)
             .ToList();
 
-        var currentStreak = CalculateCurrentStreak(studyDays);
-        var longestStreak = CalculateLongestStreak(studyDays);
-
-        var settings = await _settingsRepository.GetByUserIdAsync(userId);
+        var currentStreak = CalculateCurrentStreak(qualifiedStudyDays);
+        var longestStreak = CalculateLongestStreak(qualifiedStudyDays);
 
         var today = DateTime.UtcNow.Date;
         var weekStart = today.AddDays(-(int)today.DayOfWeek);
@@ -38,6 +41,12 @@ public class DashboardService
         var todayFocusMinutes = sessions
             .Where(s => s.StartedAtUtc.Date == today)
             .Sum(s => s.DurationInMinutes);
+
+        var todayMinutesLeftForStreak = Math.Max(
+            0,
+             streakTargetMinutes - todayFocusMinutes);
+
+        var streakCompletedToday = todayFocusMinutes >= streakTargetMinutes;
 
         var dailyGoalMinutes = settings?.DailyGoalMinutes ?? 120;
 
@@ -139,7 +148,11 @@ public class DashboardService
 
             Last7Days = last7Days,
             CategoryBreakdown = categoryBreakdown,
-            RecentSessions = recentSessions
+            RecentSessions = recentSessions,
+
+            StreakTargetMinutes = streakTargetMinutes,
+            TodayMinutesLeftForStreak = todayMinutesLeftForStreak,
+            StreakCompletedToday = streakCompletedToday,
         };
     }
 

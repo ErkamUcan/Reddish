@@ -8,4 +8,5 @@ public class StartStudySessionRequest
     public string Title { get; set; } = string.Empty;
     public SessionMode Mode { get; set; }
     public string? Notes { get; set; }
+    public int? PlannedDurationMinutes { get; set; }
 }

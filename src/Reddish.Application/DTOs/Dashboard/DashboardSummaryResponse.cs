@@ -31,4 +31,7 @@ public class DashboardSummaryResponse
     public int MonthlyGoalMinutes { get; set; }
     public double MonthlyGoalProgressPercentage { get; set; }
     public bool MonthlyGoalCompleted { get; set; }
+    public int StreakTargetMinutes { get; set; }
+    public int TodayMinutesLeftForStreak { get; set; }
+    public bool StreakCompletedToday { get; set; }
 }

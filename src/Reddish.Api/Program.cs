@@ -134,6 +134,10 @@ builder.Services.AddScoped<StudySessionService>();
 builder.Services.AddScoped<DashboardService>();
 builder.Services.AddScoped<ISettingsRepository, SettingsRepository>();
 builder.Services.AddScoped<SettingsService>();
+builder.Services.AddScoped<StatisticsService>();
+builder.Services.AddScoped<ReportsService>();
+builder.Services.AddScoped<ITaskRepository, TaskRepository>();
+builder.Services.AddScoped<TaskService>();
 builder.Services.AddScoped<IQuoteRepository, QuoteRepository>();
 builder.Services.AddScoped<QuoteService>();
 builder.Services.AddHealthChecks()

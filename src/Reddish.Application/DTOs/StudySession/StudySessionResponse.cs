@@ -17,4 +17,6 @@ public class StudySessionResponse
     public DateTime? PausedAtUtc { get; set; }
     public int TotalPausedMinutes { get; set; }
     public string? Notes { get; set; }
+    public int? PlannedDurationMinutes { get; set; }
+    public bool? CompletedPomodoro { get; set; }
 }

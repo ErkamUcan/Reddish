@@ -53,6 +53,7 @@ public class StudySessionService
             Status = SessionStatus.Completed,
             PausedAtUtc = null,
             Notes = request.Notes,
+            PlannedDurationMinutes = request.PlannedDurationMinutes,
             TotalPausedMinutes = 0
         };
 
@@ -192,6 +193,7 @@ public class StudySessionService
             Status = SessionStatus.Active,
             PausedAtUtc = null,
             Notes = request.Notes,
+            PlannedDurationMinutes = request.PlannedDurationMinutes,
             TotalPausedMinutes = 0
         };
 
@@ -282,6 +284,13 @@ public class StudySessionService
             throw new BadRequestException("Study session cannot be longer than 12 hours");
 
         session.DurationInMinutes = duration;
+
+        if (session.PlannedDurationMinutes.HasValue)
+        {
+            session.CompletedPomodoro =
+                duration >= session.PlannedDurationMinutes.Value;
+        }
+
         session.Status = SessionStatus.Completed;
 
         await _studySessionRepository.SaveChangesAsync();
@@ -305,7 +314,9 @@ public class StudySessionService
             DurationInMinutes = session.DurationInMinutes,
             TotalPausedMinutes = session.TotalPausedMinutes,
             Notes = session.Notes,
-            CreatedAt = session.CreatedAt
+            CreatedAt = session.CreatedAt,
+            PlannedDurationMinutes = session.PlannedDurationMinutes,
+            CompletedPomodoro = session.CompletedPomodoro
         };
     }
 }
