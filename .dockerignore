@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+.vscode/
+logs/
+.git/
+tests/
+**/bin/
+**/obj/

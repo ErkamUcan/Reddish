@@ -187,8 +187,15 @@ builder.Services.AddOpenApi(options =>
 // Database
 // ─────────────────────────────────────────────
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-
+    options.UseNpgsql(
+        builder.Configuration.GetConnectionString("DefaultConnection"),
+        npgsqlOptions =>
+        {
+            npgsqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 5,
+                maxRetryDelay: TimeSpan.FromSeconds(10),
+                errorCodesToAdd: null);
+        }));
 // ─────────────────────────────────────────────
 // Dependency Injection
 // ─────────────────────────────────────────────
@@ -222,10 +229,11 @@ app.MapHealthChecks("/health");
 
 using (var scope = app.Services.CreateScope())
 {
-    var context = scope.ServiceProvider
-        .GetRequiredService<AppDbContext>();
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-    await QuoteSeeder.SeedAsync(context);
+    await dbContext.Database.MigrateAsync();
+
+    await QuoteSeeder.SeedAsync(dbContext);
 }
 
 app.Run();
