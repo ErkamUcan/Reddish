@@ -139,6 +139,8 @@ builder.Services.AddScoped<ReportsService>();
 builder.Services.AddScoped<ITaskRepository, TaskRepository>();
 builder.Services.AddScoped<TaskService>();
 builder.Services.AddScoped<IQuoteRepository, QuoteRepository>();
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
+builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<QuoteService>();
 builder.Services.AddHealthChecks()
     .AddNpgSql(

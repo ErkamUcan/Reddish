@@ -16,5 +16,6 @@ public class AppDbContext : DbContext
     public DbSet<Quote> Quotes => Set<Quote>();
     public DbSet<RefreshToken> RefreshTokens { get; set; }
     public DbSet<TaskItem> TaskItems { get; set; }
+    public DbSet<Notification> Notifications { get; set; }
 }
 
