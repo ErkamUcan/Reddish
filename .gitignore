@@ -11,3 +11,4 @@ dist/
 appsettings.Development.json
 
 logs/
+.env

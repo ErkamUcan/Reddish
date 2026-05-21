@@ -9,10 +9,10 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
-      ConnectionStrings__DefaultConnection: Host=reddish-db;Port=5432;Database=reddish_db;Username=postgres;Password=postgres
-      Jwt__Issuer: ReddishApi
-      Jwt__Audience: ReddishClient
-      Jwt__Key: THIS_IS_A_DEVELOPMENT_SECRET_KEY_CHANGE_LATER_123456789
+      ConnectionStrings__DefaultConnection: ${CONNECTION_STRING}
+      Jwt__Issuer: ${JWT_ISSUER}
+      Jwt__Audience: ${JWT_AUDIENCE}
+      Jwt__Key: ${JWT_KEY}
     depends_on:
       - reddish-db
 
@@ -21,9 +21,9 @@ services:
     container_name: reddish-db
     restart: always
     environment:
-      POSTGRES_DB: reddish_db
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "5433:5432"
     volumes:
