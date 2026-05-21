@@ -34,4 +34,19 @@ public class ReportsController : BaseApiController
             "Weekly report retrieved successfully"
         ));
     }
+
+    [HttpGet("monthly")]
+    [EndpointSummary("Get monthly report")]
+    [EndpointDescription("Returns a monthly productivity report.")]
+    [ProducesResponseType(typeof(ApiResponse<MonthlyReportResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Monthly()
+    {
+        var result = await _reportsService.GetMonthlyReportAsync(UserId);
+
+        return Ok(ApiResponse<MonthlyReportResponse>.Ok(
+            result,
+            "Monthly report retrieved successfully"
+        ));
+    }
 }

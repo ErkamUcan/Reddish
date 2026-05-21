@@ -71,4 +71,58 @@ public class ReportsService
             BestDay = bestDay?.Day ?? string.Empty
         };
     }
+
+    public async Task<MonthlyReportResponse> GetMonthlyReportAsync(Guid userId)
+    {
+        var sessions = await _studySessionRepository.GetByUserIdAsync(userId);
+        var settings = await _settingsRepository.GetByUserIdAsync(userId);
+
+        var today = DateTime.UtcNow.Date;
+        var monthStart = new DateTime(today.Year, today.Month, 1);
+
+        var monthSessions = sessions
+            .Where(s => s.StartedAtUtc.Date >= monthStart)
+            .ToList();
+
+        var totalMinutes = monthSessions.Sum(s => s.DurationInMinutes);
+
+        var topCategory = monthSessions
+            .Where(s => s.Category != null)
+            .GroupBy(s => s.Category!.Name)
+            .Select(g => new
+            {
+                Category = g.Key,
+                Minutes = g.Sum(s => s.DurationInMinutes)
+            })
+            .OrderByDescending(x => x.Minutes)
+            .FirstOrDefault();
+
+        var bestDay = monthSessions
+            .GroupBy(s => s.StartedAtUtc.Date)
+            .Select(g => new
+            {
+                Date = g.Key,
+                Minutes = g.Sum(s => s.DurationInMinutes)
+            })
+            .OrderByDescending(x => x.Minutes)
+            .FirstOrDefault();
+
+        var monthlyGoal = settings?.MonthlyGoalMinutes ?? 2400;
+
+        var goalCompletion =
+            monthlyGoal <= 0
+                ? 0
+                : Math.Min(100, (double)totalMinutes / monthlyGoal * 100);
+
+        return new MonthlyReportResponse
+        {
+            TotalMinutes = totalMinutes,
+            SessionCount = monthSessions.Count,
+            TopCategory = topCategory?.Category ?? string.Empty,
+            TopCategoryMinutes = topCategory?.Minutes ?? 0,
+            GoalCompletionPercentage = Math.Round(goalCompletion, 2),
+            BestDay = bestDay?.Date,
+            BestDayMinutes = bestDay?.Minutes ?? 0
+        };
+    }
 }
