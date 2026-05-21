@@ -3,11 +3,13 @@ using Microsoft.AspNetCore.Mvc;
 using Reddish.Application.Common.Responses;
 using Reddish.Application.DTOs.Reports;
 using Reddish.Application.Services;
+using Asp.Versioning;
 
 namespace Reddish.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
 [Authorize]
 public class ReportsController : BaseApiController
 {

@@ -4,11 +4,13 @@ using Reddish.Application.Common.Responses;
 using Reddish.Application.DTOs.Dashboard;
 using Reddish.Application.Services;
 using System.Security.Claims;
+using Asp.Versioning;
 
 namespace Reddish.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
 [Authorize]
 public class DashboardController : BaseApiController
 {

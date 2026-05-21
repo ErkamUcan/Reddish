@@ -17,6 +17,7 @@ using Reddish.Infrastructure.Persistence.Seed;
 using Microsoft.AspNetCore.Mvc;
 using Reddish.Application.Common.Responses;
 using System.Threading.RateLimiting;
+using Asp.Versioning;
 
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
@@ -124,6 +125,24 @@ builder.Services.AddRateLimiter(options =>
 
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 });
+
+builder.Services
+    .AddApiVersioning(options =>
+    {
+        options.DefaultApiVersion = new ApiVersion(1, 0);
+
+        options.AssumeDefaultVersionWhenUnspecified = true;
+
+        options.ReportApiVersions = true;
+
+        options.ApiVersionReader = new UrlSegmentApiVersionReader();
+    })
+    .AddApiExplorer(options =>
+    {
+        options.GroupNameFormat = "'v'VVV";
+
+        options.SubstituteApiVersionInUrl = true;
+    });
 
 builder.Services.AddFluentValidationAutoValidation();
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();

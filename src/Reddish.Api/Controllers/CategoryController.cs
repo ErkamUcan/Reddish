@@ -5,11 +5,13 @@ using Reddish.Application.DTOs.Category;
 using Reddish.Application.Services;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using Asp.Versioning;
 
 namespace Reddish.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
 [Authorize]
 public class CategoryController : BaseApiController
 {

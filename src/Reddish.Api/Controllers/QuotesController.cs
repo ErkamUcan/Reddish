@@ -2,11 +2,13 @@ using Microsoft.AspNetCore.Mvc;
 using Reddish.Application.Common.Responses;
 using Reddish.Application.DTOs.Quotes;
 using Reddish.Application.Services;
+using Asp.Versioning;
 
 namespace Reddish.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[ApiVersion("1.0")]
+[Route("api/v{version:apiVersion}/[controller]")]
 public class QuotesController : ControllerBase
 {
     private readonly QuoteService _quoteService;
