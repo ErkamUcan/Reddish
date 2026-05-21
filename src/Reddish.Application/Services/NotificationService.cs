@@ -2,6 +2,7 @@ using Reddish.Application.DTOs.Notifications;
 using Reddish.Application.Interfaces;
 using Reddish.Domain.Entities;
 using Reddish.Domain.Enums;
+using Reddish.Application.Common.Exceptions;
 
 namespace Reddish.Application.Services;
 
@@ -36,7 +37,7 @@ public class NotificationService
     {
         var notification =
             await _notificationRepository.GetByIdAsync(notificationId)
-            ?? throw new Exception("Notification not found");
+            ?? throw new NotFoundException("Notification not found");
 
         notification.IsRead = true;
         notification.ReadAtUtc = DateTime.UtcNow;
@@ -48,7 +49,7 @@ public class NotificationService
     {
         var notification =
             await _notificationRepository.GetByIdAsync(notificationId)
-            ?? throw new Exception("Notification not found");
+            ?? throw new NotFoundException("Notification not found");
 
         _notificationRepository.Remove(notification);
 

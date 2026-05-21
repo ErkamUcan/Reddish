@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using Reddish.Application.Common.Exceptions;
 
 namespace Reddish.Api.Controllers;
 
@@ -13,7 +14,7 @@ public abstract class BaseApiController : ControllerBase
         {
             var claim = User.FindFirst(ClaimTypes.NameIdentifier)
                         ?? User.FindFirst(JwtRegisteredClaimNames.Sub)
-                        ?? throw new Exception("UserId not found");
+                        ?? throw new UnauthorizedException("UserId not found");
 
             return Guid.Parse(claim.Value);
         }

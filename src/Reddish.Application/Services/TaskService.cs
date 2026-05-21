@@ -2,6 +2,7 @@ using Reddish.Application.DTOs.Tasks;
 using Reddish.Application.Interfaces;
 using Reddish.Domain.Entities;
 using Reddish.Domain.Enums;
+using Reddish.Application.Common.Exceptions;
 
 namespace Reddish.Application.Services;
 
@@ -47,7 +48,7 @@ public class TaskService
     public async Task<TaskResponse> CompleteAsync(Guid taskId)
     {
         var task = await _taskRepository.GetByIdAsync(taskId)
-            ?? throw new Exception("Task not found");
+            ?? throw new NotFoundException("Task not found");
 
         task.Status = StudyTaskStatus.Completed;
         task.CompletedAtUtc = DateTime.UtcNow;
@@ -60,7 +61,7 @@ public class TaskService
     public async Task DeleteAsync(Guid taskId)
     {
         var task = await _taskRepository.GetByIdAsync(taskId)
-            ?? throw new Exception("Task not found");
+            ?? throw new NotFoundException("Task not found");
 
         _taskRepository.Remove(task);
 
