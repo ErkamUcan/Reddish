@@ -54,12 +54,16 @@ public class StudySessionService
             PausedAtUtc = null,
             Notes = request.Notes,
             PlannedDurationMinutes = request.PlannedDurationMinutes,
+            TaskItemId = request.TaskItemId,
             TotalPausedMinutes = 0
         };
 
         await _studySessionRepository.AddAsync(session);
         await _studySessionRepository.SaveChangesAsync();
 
+        session = await _studySessionRepository.GetByIdAsync(session.Id)
+        ?? throw new NotFoundException("Study session not found");
+        
         return MapToResponse(session);
     }
 
@@ -194,11 +198,15 @@ public class StudySessionService
             PausedAtUtc = null,
             Notes = request.Notes,
             PlannedDurationMinutes = request.PlannedDurationMinutes,
+            TaskItemId = request.TaskItemId,
             TotalPausedMinutes = 0
         };
 
         await _studySessionRepository.AddAsync(session);
         await _studySessionRepository.SaveChangesAsync();
+
+        session = await _studySessionRepository.GetByIdAsync(session.Id)
+            ?? throw new NotFoundException("Study session not found");
 
         return MapToResponse(session);
     }
@@ -316,7 +324,9 @@ public class StudySessionService
             Notes = session.Notes,
             CreatedAt = session.CreatedAt,
             PlannedDurationMinutes = session.PlannedDurationMinutes,
-            CompletedPomodoro = session.CompletedPomodoro
+            CompletedPomodoro = session.CompletedPomodoro,
+            TaskItemId = session.TaskItemId,
+            TaskTitle = session.TaskItem?.Title,
         };
     }
 }

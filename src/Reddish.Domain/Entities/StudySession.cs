@@ -20,4 +20,6 @@ public class StudySession : BaseEntity
     public string? Notes { get; set; }
     public int? PlannedDurationMinutes { get; set; }
     public bool? CompletedPomodoro { get; set; }
+    public Guid? TaskItemId { get; set; }
+    public TaskItem? TaskItem { get; set; }
 }

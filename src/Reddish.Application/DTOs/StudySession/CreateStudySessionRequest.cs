@@ -11,4 +11,5 @@ public class CreateStudySessionRequest
     public DateTime EndedAtUtc { get; set; }
     public string? Notes { get; set; }
     public int? PlannedDurationMinutes { get; set; }
+    public Guid? TaskItemId { get; set; }
 }

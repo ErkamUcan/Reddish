@@ -9,4 +9,5 @@ public class StartStudySessionRequest
     public SessionMode Mode { get; set; }
     public string? Notes { get; set; }
     public int? PlannedDurationMinutes { get; set; }
+    public Guid? TaskItemId { get; set; }
 }

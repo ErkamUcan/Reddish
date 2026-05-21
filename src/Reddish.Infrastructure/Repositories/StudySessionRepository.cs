@@ -25,6 +25,7 @@ public class StudySessionRepository : IStudySessionRepository
     {
         return await _context.StudySessions
             .Include(s => s.Category)
+            .Include(s => s.TaskItem)
             .Where(s => s.UserId == userId)
             .OrderByDescending(s => s.CreatedAt)
             .ToListAsync();
@@ -53,6 +54,7 @@ public class StudySessionRepository : IStudySessionRepository
     {
         return await _context.StudySessions
             .Include(s => s.Category)
+            .Include(s => s.TaskItem)
             .FirstOrDefaultAsync(s => s.Id == id);
     }
 
@@ -66,6 +68,7 @@ public class StudySessionRepository : IStudySessionRepository
     {
         var sessions = _context.StudySessions
             .Include(s => s.Category)
+            .Include(s => s.TaskItem)
             .Where(s => s.UserId == userId);
 
         if (query.CategoryId.HasValue)
@@ -90,6 +93,7 @@ public class StudySessionRepository : IStudySessionRepository
     {
         return await _context.StudySessions
             .Include(s => s.Category)
+            .Include(s => s.TaskItem)
             .FirstOrDefaultAsync(s =>
                 s.UserId == userId &&
                 s.EndedAtUtc == null);

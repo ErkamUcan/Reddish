@@ -163,6 +163,9 @@ namespace Reddish.Infrastructure.Migrations
                     b.Property<int>("Status")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("TaskItemId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("text");
@@ -176,6 +179,8 @@ namespace Reddish.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("TaskItemId");
 
                     b.ToTable("StudySessions");
                 });
@@ -329,7 +334,13 @@ namespace Reddish.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Reddish.Domain.Entities.TaskItem", "TaskItem")
+                        .WithMany()
+                        .HasForeignKey("TaskItemId");
+
                     b.Navigation("Category");
+
+                    b.Navigation("TaskItem");
                 });
 
             modelBuilder.Entity("Reddish.Domain.Entities.TaskItem", b =>
