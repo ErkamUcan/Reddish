@@ -33,11 +33,14 @@ public class NotificationService
             .ToList();
     }
 
-    public async Task MarkAsReadAsync(Guid notificationId)
+    public async Task MarkAsReadAsync(Guid notificationId, Guid userId)
     {
         var notification =
             await _notificationRepository.GetByIdAsync(notificationId)
             ?? throw new NotFoundException("Notification not found");
+
+        if (notification.UserId != userId)
+            throw new ForbiddenException("Forbidden");
 
         notification.IsRead = true;
         notification.ReadAtUtc = DateTime.UtcNow;
@@ -45,11 +48,14 @@ public class NotificationService
         await _notificationRepository.SaveChangesAsync();
     }
 
-    public async Task DeleteAsync(Guid notificationId)
+    public async Task DeleteAsync(Guid notificationId, Guid userId)
     {
         var notification =
             await _notificationRepository.GetByIdAsync(notificationId)
             ?? throw new NotFoundException("Notification not found");
+
+        if (notification.UserId != userId)
+            throw new ForbiddenException("Forbidden");
 
         _notificationRepository.Remove(notification);
 

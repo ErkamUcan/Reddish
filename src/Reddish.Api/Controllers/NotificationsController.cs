@@ -42,7 +42,7 @@ public class NotificationsController : BaseApiController
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> MarkAsRead(Guid id)
     {
-        await _notificationService.MarkAsReadAsync(id);
+        await _notificationService.MarkAsReadAsync(id, UserId);
 
         return Ok(ApiResponse<string>.Ok(
             "Notification marked as read"
@@ -56,7 +56,7 @@ public class NotificationsController : BaseApiController
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Delete(Guid id)
     {
-        await _notificationService.DeleteAsync(id);
+        await _notificationService.DeleteAsync(id, UserId);
 
         return Ok(ApiResponse<string>.Ok(
             "Notification deleted successfully"

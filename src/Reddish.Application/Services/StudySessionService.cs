@@ -28,7 +28,7 @@ public class StudySessionService
             throw new NotFoundException("Category not found");
 
         if (category.UserId != userId)
-            throw new UnauthorizedException("Forbidden");
+            throw new ForbiddenException("Forbidden");
 
         if (request.EndedAtUtc <= request.StartedAtUtc)
             throw new BadRequestException("End time must be after start time");
@@ -96,7 +96,7 @@ public class StudySessionService
                       ?? throw new NotFoundException("Study session not found");
 
         if (session.UserId != userId)
-            throw new UnauthorizedException("Forbidden");
+            throw new ForbiddenException("Forbidden");
 
         return MapToResponse(session);
     }
@@ -120,7 +120,7 @@ public class StudySessionService
                       ?? throw new NotFoundException("Study session not found");
 
         if (session.UserId != userId)
-            throw new UnauthorizedException("Forbidden");
+            throw new ForbiddenException("Forbidden");
 
         var category = await _categoryRepository.GetByIdAsync(request.CategoryId);
 
@@ -128,7 +128,7 @@ public class StudySessionService
             throw new NotFoundException("Category not found");
 
         if (category.UserId != userId)
-            throw new UnauthorizedException("Forbidden");
+            throw new ForbiddenException("Forbidden");
 
         if (request.EndedAtUtc <= request.StartedAtUtc)
             throw new BadRequestException("End time must be after start time");
@@ -163,7 +163,7 @@ public class StudySessionService
                       ?? throw new NotFoundException("Study session not found");
 
         if (session.UserId != userId)
-            throw new UnauthorizedException("Forbidden");
+            throw new ForbiddenException("Forbidden");
 
         _studySessionRepository.Remove(session);
 
@@ -183,7 +183,7 @@ public class StudySessionService
             throw new NotFoundException("Category not found");
 
         if (category.UserId != userId)
-            throw new UnauthorizedException("Forbidden");
+            throw new ForbiddenException("Forbidden");
 
         var session = new StudySession
         {
@@ -217,7 +217,7 @@ public class StudySessionService
                       ?? throw new NotFoundException("Study session not found");
 
         if (session.UserId != userId)
-            throw new UnauthorizedException("Forbidden");
+            throw new ForbiddenException("Forbidden");
 
         if (session.EndedAtUtc != null || session.Status == SessionStatus.Completed)
             throw new ConflictException("Completed sessions cannot be paused");
@@ -239,7 +239,7 @@ public class StudySessionService
                       ?? throw new NotFoundException("Study session not found");
 
         if (session.UserId != userId)
-            throw new UnauthorizedException("Forbidden");
+            throw new ForbiddenException("Forbidden");
 
         if (session.EndedAtUtc != null || session.Status == SessionStatus.Completed)
             throw new ConflictException("Completed sessions cannot be resumed");
@@ -267,7 +267,7 @@ public class StudySessionService
                       ?? throw new NotFoundException("Study session not found");
 
         if (session.UserId != userId)
-            throw new UnauthorizedException("Forbidden");
+            throw new ForbiddenException("Forbidden");
 
         if (session.EndedAtUtc != null || session.Status == SessionStatus.Completed)
             throw new ConflictException("Study session already ended");

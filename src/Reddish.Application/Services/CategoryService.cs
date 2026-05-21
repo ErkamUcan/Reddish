@@ -56,7 +56,7 @@ public class CategoryService
                       ?? throw new NotFoundException("Category not found");
 
         if (category.UserId != userId)
-            throw new UnauthorizedException("Forbidden");
+            throw new ForbiddenException("Forbidden");
 
         category.Name = name;
 
@@ -75,7 +75,7 @@ public class CategoryService
                       ?? throw new NotFoundException("Category not found");
 
         if (category.UserId != userId)
-            throw new UnauthorizedException("Forbidden");
+            throw new ForbiddenException("Forbidden");
 
         _categoryRepository.Remove(category);
         await _categoryRepository.SaveChangesAsync();
@@ -87,7 +87,7 @@ public class CategoryService
                       ?? throw new NotFoundException("Category not found");
 
         if (category.UserId != userId)
-            throw new UnauthorizedException("Forbidden");
+            throw new ForbiddenException("Forbidden");
 
         return new CategoryResponse
         {

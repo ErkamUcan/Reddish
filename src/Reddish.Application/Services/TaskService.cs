@@ -45,10 +45,13 @@ public class TaskService
             .ToList();
     }
 
-    public async Task<TaskResponse> CompleteAsync(Guid taskId)
+    public async Task<TaskResponse> CompleteAsync(Guid taskId, Guid userId)
     {
         var task = await _taskRepository.GetByIdAsync(taskId)
             ?? throw new NotFoundException("Task not found");
+
+        if (task.UserId != userId)
+            throw new ForbiddenException("Forbidden");
 
         task.Status = StudyTaskStatus.Completed;
         task.CompletedAtUtc = DateTime.UtcNow;
@@ -58,10 +61,13 @@ public class TaskService
         return MapToResponse(task);
     }
 
-    public async Task DeleteAsync(Guid taskId)
+    public async Task DeleteAsync(Guid taskId, Guid userId)
     {
         var task = await _taskRepository.GetByIdAsync(taskId)
             ?? throw new NotFoundException("Task not found");
+
+        if (task.UserId != userId)
+            throw new ForbiddenException("Forbidden");
 
         _taskRepository.Remove(task);
 
