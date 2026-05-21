@@ -1,0 +1,35 @@
+name: Reddish Backend CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - develop
+  pull_request:
+    branches:
+      - main
+      - master
+      - develop
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore src/Reddish.Api/Reddish.api.csproj
+
+      - name: Build
+        run: dotnet build src/Reddish.Api/Reddish.api.csproj --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test tests/Reddish.Tests/Reddish.Tests.csproj --configuration Release --no-build
