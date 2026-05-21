@@ -57,7 +57,7 @@ public class TasksController : BaseApiController
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Complete(Guid taskId)
     {
-        var result = await _taskService.CompleteAsync(taskId);
+        var result = await _taskService.CompleteAsync(taskId, UserId);
 
         return Ok(ApiResponse<TaskResponse>.Ok(
             result,
@@ -72,7 +72,7 @@ public class TasksController : BaseApiController
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Delete(Guid taskId)
     {
-        await _taskService.DeleteAsync(taskId);
+        await _taskService.DeleteAsync(taskId, UserId);
 
         return Ok(ApiResponse<string>.Ok(
             "Task deleted successfully"
