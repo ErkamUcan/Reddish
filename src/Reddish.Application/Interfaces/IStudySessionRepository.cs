@@ -14,5 +14,6 @@ public interface IStudySessionRepository
     Task<int> CountFilteredAsync(Guid userId, StudySessionQueryRequest query);
     Task<bool> HasActiveSessionAsync(Guid userId);
     Task<StudySession?> GetActiveSessionAsync(Guid userId);
+    Task<bool> HasSessionOnDateAsync(Guid userId, DateTime date);
 
 }

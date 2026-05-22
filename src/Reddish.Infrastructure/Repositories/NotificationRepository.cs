@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Reddish.Application.Interfaces;
 using Reddish.Domain.Entities;
 using Reddish.Infrastructure.Persistence;
+using Reddish.Domain.Enums;
 
 namespace Reddish.Infrastructure.Repositories;
 
@@ -41,5 +42,21 @@ public class NotificationRepository : INotificationRepository
     public void Remove(Notification notification)
     {
         _context.Notifications.Remove(notification);
+    }
+
+    public async Task<bool> ExistsAsync(
+    Guid userId,
+    NotificationType type,
+    DateTime date)
+    {
+        var dayStart = date.Date;
+        var dayEnd = dayStart.AddDays(1);
+
+        return await _context.Notifications
+            .AnyAsync(n =>
+                n.UserId == userId &&
+                n.Type == type &&
+                n.CreatedAt >= dayStart &&
+                n.CreatedAt < dayEnd);
     }
 }

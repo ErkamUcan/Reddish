@@ -18,6 +18,11 @@ using Microsoft.AspNetCore.Mvc;
 using Reddish.Application.Common.Responses;
 using System.Threading.RateLimiting;
 using Asp.Versioning;
+using Hangfire;
+using Hangfire.PostgreSql;
+using Reddish.Infrastructure.Logging;
+using Reddish.Application.Jobs;
+
 
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
@@ -161,10 +166,18 @@ builder.Services.AddScoped<IQuoteRepository, QuoteRepository>();
 builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<QuoteService>();
+builder.Services.AddScoped(typeof(IAppLogger<>), typeof(AppLogger<>));
+builder.Services.AddScoped<NotificationJobs>();
 builder.Services.AddHealthChecks()
     .AddNpgSql(
         builder.Configuration.GetConnectionString("DefaultConnection")!
     );
+
+builder.Services.AddHangfire(config =>
+    config.UsePostgreSqlStorage(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddHangfireServer();
 
 // ─────────────────────────────────────────────
 // OpenAPI (native .NET 10)
@@ -229,6 +242,8 @@ builder.Services.AddScoped<IPasswordHashService, PasswordHashService>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
+builder.Services.AddScoped<NotificationJobs>();
+builder.Services.AddScoped(typeof(IAppLogger<>), typeof(AppLogger<>));
 
 var app = builder.Build();
 
@@ -247,6 +262,7 @@ app.UseCors("FrontendPolicy");
 app.UseRateLimiter();
 app.UseMiddleware<ExceptionMiddleware>();
 app.UseMiddleware<RequestLoggingMiddleware>();
+app.UseHangfireDashboard("/hangfire");
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
@@ -261,4 +277,9 @@ using (var scope = app.Services.CreateScope())
     await QuoteSeeder.SeedAsync(dbContext);
 }
 
+RecurringJob.AddOrUpdate<NotificationJobs>(
+    "daily-reminder-job",
+    job => job.RunDailyReminderAsync(),
+    Cron.Minutely);
+    
 app.Run();

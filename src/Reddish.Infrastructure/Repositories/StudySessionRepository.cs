@@ -99,5 +99,17 @@ public class StudySessionRepository : IStudySessionRepository
                 s.EndedAtUtc == null);
     }
 
+    public async Task<bool> HasSessionOnDateAsync(Guid userId, DateTime date)
+    {
+        var dayStart = date.Date;
+        var dayEnd = dayStart.AddDays(1);
+
+        return await _context.StudySessions
+            .AnyAsync(s =>
+                s.UserId == userId &&
+                s.StartedAtUtc >= dayStart &&
+                s.StartedAtUtc < dayEnd);
+    }
+
 
 }
