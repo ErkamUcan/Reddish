@@ -22,6 +22,8 @@ using Hangfire;
 using Hangfire.PostgreSql;
 using Reddish.Infrastructure.Logging;
 using Reddish.Application.Jobs;
+using Reddish.Api.Security;
+using Microsoft.AspNetCore.RateLimiting;
 
 
 Log.Logger = new LoggerConfiguration()
@@ -168,6 +170,7 @@ builder.Services.AddScoped<NotificationService>();
 builder.Services.AddScoped<QuoteService>();
 builder.Services.AddScoped(typeof(IAppLogger<>), typeof(AppLogger<>));
 builder.Services.AddScoped<NotificationJobs>();
+builder.Services.AddResponseCompression();
 builder.Services.AddHealthChecks()
     .AddNpgSql(
         builder.Configuration.GetConnectionString("DefaultConnection")!
@@ -259,14 +262,20 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors("FrontendPolicy");
+app.UseResponseCompression();
 app.UseRateLimiter();
 app.UseMiddleware<ExceptionMiddleware>();
+app.UseSerilogRequestLogging();
 app.UseMiddleware<RequestLoggingMiddleware>();
-app.UseHangfireDashboard("/hangfire");
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    Authorization = [new HangfireAuthorizationFilter()]
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");
+
 
 using (var scope = app.Services.CreateScope())
 {
@@ -281,5 +290,5 @@ RecurringJob.AddOrUpdate<NotificationJobs>(
     "daily-reminder-job",
     job => job.RunDailyReminderAsync(),
     Cron.Minutely);
-    
+
 app.Run();
