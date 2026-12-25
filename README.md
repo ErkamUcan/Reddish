@@ -90,13 +90,13 @@ The solution is divided into four projects that enforce a strict dependency rule
 │  Controllers · Middleware · Program.cs · Dockerfile     │
 ├─────────────────────────────────────────────────────────┤
 │  Reddish.Application  (Use Cases)                       │
-│  DTOs · Service Interfaces · Validators · Services      │
+│  DTOs · Interfaces · Validators · Services · Exceptions │
 ├─────────────────────────────────────────────────────────┤
 │  Reddish.Infrastructure  (Data Access)                  │
 │  EF Core · Repositories · Migrations · Seeders          │
 ├─────────────────────────────────────────────────────────┤
 │  Reddish.Domain       (Core)                            │
-│  Entities · Enums · AppExceptions                       │
+│  Entities · Enums                                       │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -109,7 +109,7 @@ The `Application` layer defines repository interfaces (`IUserRepository`, `IStud
 ## Project Structure
 
 ```
-backend/
+Reddish/
 ├── src/
 │   ├── Reddish.Api/
 │   │   ├── Controllers/          # AuthController, StudySessionController, DashboardController, …
@@ -117,18 +117,20 @@ backend/
 │   │   └── Program.cs
 │   │
 │   ├── Reddish.Application/
+│   │   ├── Common/               # AppException hierarchy, response wrappers
 │   │   ├── DTOs/                 # Request / response models
-│   │   ├── Services/             # IAuthService, IStudySessionService, IDashboardService, …
+│   │   ├── Interfaces/           # Repository and service interfaces
+│   │   ├── Jobs/                 # Background jobs
+│   │   ├── Services/             # AuthService, StudySessionService, DashboardService, …
 │   │   └── Validators/           # FluentValidation validators
 │   │
 │   ├── Reddish.Domain/
-│   │   ├── Entities/             # User, StudySession, Category, RefreshToken, UserSettings, Quote
-│   │   ├── Enums/                # SessionMode, SessionStatus
-│   │   └── Exceptions/           # AppException hierarchy
+│   │   ├── Entities/             # User, StudySession, Category, RefreshToken, UserSettings, Quote, …
+│   │   └── Enums/                # SessionMode, SessionStatus, …
 │   │
 │   └── Reddish.Infrastructure/
-│       ├── Data/                 # AppDbContext, QuoteSeeder
 │       ├── Migrations/           # EF Core migration history
+│       ├── Persistence/          # AppDbContext, QuoteSeeder
 │       ├── Repositories/         # EF Core repository implementations
 │       └── Services/             # JwtTokenService, PasswordHashService
 │
@@ -150,15 +152,15 @@ Reddish uses a **JWT + Refresh Token** pattern.
 ### Flow
 
 ```
-POST /api/auth/register  →  create account
-POST /api/auth/login     →  { accessToken, refreshToken }
+POST /api/v1/auth/register  →  create account
+POST /api/v1/auth/login     →  { accessToken, refreshToken }
         │
         ├── accessToken  →  short-lived (2 hours), sent as Bearer header
         └── refreshToken →  long-lived (30 days), stored by client, used to rotate tokens
 
-POST /api/auth/refresh   →  { new accessToken, new refreshToken }  (old refresh token revoked)
-POST /api/auth/logout    →  revoke refresh token
-GET  /api/auth/me        →  { id, email, fullName }  [requires Bearer token]
+POST /api/v1/auth/refresh   →  { new accessToken, new refreshToken }  (old refresh token revoked)
+POST /api/v1/auth/logout    →  revoke refresh token
+GET  /api/v1/auth/me        →  { id, email, fullName }  [requires Bearer token]
 ```
 
 ### Including the token in requests
@@ -169,7 +171,7 @@ Authorization: Bearer <accessToken>
 
 ### Refresh token rotation
 
-Every call to `/api/auth/refresh` revokes the submitted refresh token and issues a brand-new pair. Store both tokens on the client and replace them atomically on each refresh.
+Every call to `/api/v1/auth/refresh` revokes the submitted refresh token and issues a brand-new pair. Store both tokens on the client and replace them atomically on each refresh.
 
 ### Token claims
 
@@ -178,7 +180,7 @@ Every call to `/api/auth/refresh` revokes the submitted refresh token and issues
 | `sub` | User GUID |
 | `email` | User email |
 | `name` | User full name |
-| `role` | `"User"` (default) |
+| `http://schemas.microsoft.com/ws/2008/06/identity/claims/role` | `"User"` (default) |
 
 ---
 
@@ -189,26 +191,26 @@ Sessions have a **status** field (`Active = 1`, `Paused = 2`, `Completed = 3`) a
 ### Workflow A — Live timer (Start / Pause / Resume / Stop)
 
 ```
-POST /api/studysession/start
+POST /api/v1/studysession/start
         │  creates session with Status=Active
         │
-        ├──►  POST /api/studysession/{id}/pause    → Status=Paused, PausedAtUtc recorded
+        ├──►  POST /api/v1/studysession/{id}/pause    → Status=Paused, PausedAtUtc recorded
         │
-        └──►  POST /api/studysession/{id}/resume   → Status=Active, pause duration accumulated
+        └──►  POST /api/v1/studysession/{id}/resume   → Status=Active, pause duration accumulated
                         │
-                        └──►  POST /api/studysession/{id}/stop
+                        └──►  POST /api/v1/studysession/{id}/stop
                                       │  Status=Completed
                                       │  DurationInMinutes = (total elapsed) − TotalPausedMinutes
                                       └──►  session saved to analytics
 ```
 
 - Only one active session per user is permitted at a time.
-- `GET /api/studysession/active` returns the current in-progress session (if any).
+- `GET /api/v1/studysession/active` returns the current in-progress session (if any).
 
 ### Workflow B — Log a completed session manually
 
 ```
-POST /api/studysession
+POST /api/v1/studysession
      { categoryId, title, mode, startedAtUtc, endedAtUtc, notes }
 ```
 
@@ -228,29 +230,31 @@ Constraints:
 
 ## Dashboard Analytics
 
-`GET /api/dashboard/summary` returns a single comprehensive object.
+`GET /api/v1/dashboard/summary` returns a single comprehensive object.
 
 | Field | Description |
 |---|---|
-| `totalSessions` | All-time completed session count |
+| `totalSessions` | All-time session count (includes a session in progress) |
 | `totalFocusMinutes` | All-time total focus minutes |
 | `todayFocusMinutes` | Focus minutes for today (UTC) |
 | `thisWeekFocusMinutes` | Focus minutes this calendar week |
 | `thisMonthFocusMinutes` | Focus minutes this calendar month |
 | `dailyGoalMinutes` | User's configured daily target |
-| `dailyGoalProgressPercentage` | `(todayFocusMinutes / dailyGoalMinutes) * 100` |
+| `dailyGoalProgressPercentage` | `(todayFocusMinutes / dailyGoalMinutes) * 100`, capped at 100 |
 | `dailyGoalCompleted` | `true` when daily goal is met |
 | `weeklyGoalMinutes` / `weeklyGoalProgressPercentage` / `weeklyGoalCompleted` | Same for weekly goal |
 | `monthlyGoalMinutes` / `monthlyGoalProgressPercentage` / `monthlyGoalCompleted` | Same for monthly goal |
-| `currentStreak` | Consecutive days with at least one completed session |
+| `currentStreak` | Consecutive days on which the streak target was reached |
 | `longestStreak` | Historical best streak |
+| `streakTargetMinutes` | Minutes needed per day to keep the streak (default 30) |
+| `todayMinutesLeftForStreak` / `streakCompletedToday` | Today's progress towards the streak target |
 | `last7Days` | Array of `{ day, minutes }` for the past 7 days |
 | `categoryBreakdown` | Top 5 categories by total focus minutes `{ categoryName, totalMinutes }` |
-| `recentSessions` | Last 5 completed sessions `{ title, durationInMinutes, startedAtUtc }` |
+| `recentSessions` | Last 5 sessions `{ title, durationInMinutes, startedAtUtc }` |
 
 ### Streak logic
 
-A streak increments when a user completes at least one session on each consecutive calendar day (UTC). Missing a day resets the current streak to zero. The longest streak is never reset.
+A day counts towards the streak when the user's total focus time that day (UTC) reaches `streakTargetMinutes` (30 by default, configurable in settings). Until today's target is reached, the streak is counted up to yesterday; missing a full day resets it to zero. The longest streak is the longest run of qualifying days in the user's history.
 
 ---
 
@@ -265,8 +269,8 @@ Every request DTO has a dedicated validator. Validation errors are returned as `
   "success": false,
   "message": "Validation failed",
   "errors": {
-    "email": ["'Email' is not a valid email address."],
-    "password": ["The length of 'Password' must be at least 6 characters."]
+    "Email": ["Invalid email format."],
+    "Password": ["Password must be at least 6 characters long."]
   }
 }
 ```
@@ -310,7 +314,7 @@ Configured in `Program.cs` with two sinks:
 `RequestLoggingMiddleware` logs every HTTP request in the format:
 
 ```
-[GET] /api/dashboard/summary -> 200 -> 42ms
+[GET] /api/v1/dashboard/summary -> 200 -> 42ms
 ```
 
 ### Exception logging
@@ -329,10 +333,10 @@ Configured in `Program.cs` with two sinks:
 Additional security measures:
 
 - **HTTPS redirection** enabled.
-- **CORS** restricted to `http://localhost:5173` and `http://localhost:3000` (configurable).
+- **CORS** restricted to `http://localhost:5173` and `http://localhost:3000` (set in `Program.cs`).
 - **BCrypt** password hashing.
 - **Ownership validation** — every resource operation verifies the authenticated user owns the record.
-- **Duplicate prevention** — category names are unique per user (case-insensitive).
+- **Duplicate prevention** — creating a category with a name the user already has is rejected (case-insensitive).
 - **Single active session** — prevents multiple concurrent sessions per user.
 
 ---
@@ -355,26 +359,26 @@ ENTRYPOINT ["dotnet", "Reddish.api.dll"]
 
 | Service | Image | Host Port | Container Port |
 |---|---|---|---|
-| `api` | built from `Dockerfile` | `5094` | `8080` |
-| `postgres` | `postgres:16` | `5433` | `5432` |
+| `reddish-api` | built from `Dockerfile` | `5094` | `8080` |
+| `reddish-db` | `postgres:16` | `5433` | `5432` |
 
-The compose file injects JWT settings and the PostgreSQL connection string as environment variables so the image stays configuration-agnostic.
+The compose file reads JWT settings, database credentials and the PostgreSQL connection string from a `.env` file and passes them as environment variables, so the image stays configuration-agnostic.
 
 ---
 
 ## Environment Configuration
 
-### appsettings.json (defaults)
+### appsettings.json (structure)
 
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5432;Database=reddish_db;Username=postgres;Password=postgres"
+    "DefaultConnection": "Host=localhost;Port=5432;Database=reddish_db;Username=postgres;Password=<your-password>"
   },
-  "JwtSettings": {
+  "Jwt": {
     "Issuer": "ReddishApi",
     "Audience": "ReddishClient",
-    "Key": "CHANGE_THIS_IN_PRODUCTION"
+    "Key": "<at-least-32-characters>"
   }
 }
 ```
@@ -384,9 +388,9 @@ The compose file injects JWT settings and the PostgreSQL connection string as en
 | Variable | Description |
 |---|---|
 | `ConnectionStrings__DefaultConnection` | Full PostgreSQL connection string |
-| `JwtSettings__Issuer` | JWT issuer claim |
-| `JwtSettings__Audience` | JWT audience claim |
-| `JwtSettings__Key` | HMAC-SHA256 signing key — **must be changed in production** |
+| `Jwt__Issuer` | JWT issuer claim |
+| `Jwt__Audience` | JWT audience claim |
+| `Jwt__Key` | HMAC-SHA256 signing key, at least 32 characters — **must be changed in production** |
 
 > **Security note:** The default JWT key in `appsettings.json` is for development only. Always override it via environment variable or secrets management before deploying.
 
@@ -403,8 +407,8 @@ The compose file injects JWT settings and the PostgreSQL connection string as en
 
 ```bash
 # 1. Clone the repository
-git clone <repo-url>
-cd backend
+git clone https://github.com/ErkamUcan/Reddish.git
+cd Reddish
 
 # 2. Set the connection string (PowerShell)
 $env:ConnectionStrings__DefaultConnection = "Host=localhost;Port=5432;Database=reddish_db;Username=postgres;Password=postgres"
@@ -416,7 +420,7 @@ dotnet restore
 dotnet run --project src/Reddish.Api
 ```
 
-The API will be available at the URLs printed in the console (typically `https://localhost:7xxx` and `http://localhost:5094`).
+The API will be available at the URLs printed in the console (`http://localhost:5094` by default).
 
 ### Run only the database with Docker
 
@@ -432,6 +436,17 @@ docker run -d \
 ---
 
 ## Running with Docker Compose
+
+Create your `.env` file from the template first:
+
+```bash
+cp .env.example .env
+```
+
+Then edit `.env`:
+
+- Set `JWT_KEY` to a random value of **at least 32 characters**. The placeholder is too short for HMAC-SHA256, so register and login would fail with a 500 error.
+- Set `POSTGRES_PASSWORD`, and use the same password in `CONNECTION_STRING`.
 
 ```bash
 # Build and start everything (API + PostgreSQL)
@@ -453,13 +468,15 @@ Once running:
 |---|---|
 | `http://localhost:5094/swagger` | Swagger UI |
 | `http://localhost:5094/health` | Health check |
-| `localhost:5433` | PostgreSQL (user: `postgres`, password: `postgres`) |
+| `localhost:5433` | PostgreSQL (credentials from your `.env`) |
 
-Migrations and quote seeding run automatically on startup.
+Migrations run automatically on startup because the compose file sets `ASPNETCORE_ENVIRONMENT=Development`. Quote seeding runs on startup in every environment.
 
 ---
 
 ## Database Migrations
+
+Pending migrations are applied automatically **only in the Development environment**. In production, apply them yourself before starting the API.
 
 ```bash
 # Add a new migration
@@ -502,7 +519,7 @@ dotnet ef migrations list \
 
 ## API Endpoints
 
-### Auth — `/api/auth`
+### Auth — `/api/v1/auth`
 
 | Method | Path | Auth | Rate Limited | Description |
 |---|---|---|---|---|
@@ -512,7 +529,7 @@ dotnet ef migrations list \
 | `POST` | `/refresh` | No | Yes (5/min) | Rotate tokens |
 | `POST` | `/logout` | No | No | Revoke refresh token |
 
-### Categories — `/api/category`
+### Categories — `/api/v1/category`
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
@@ -522,7 +539,7 @@ dotnet ef migrations list \
 | `PUT` | `/{id}` | Bearer | Update category |
 | `DELETE` | `/{id}` | Bearer | Delete category |
 
-### Study Sessions — `/api/studysession`
+### Study Sessions — `/api/v1/studysession`
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
@@ -537,7 +554,7 @@ dotnet ef migrations list \
 | `POST` | `/{id}/pause` | Bearer | Pause active session |
 | `POST` | `/{id}/resume` | Bearer | Resume paused session |
 
-**Query parameters for `GET /api/studysession`:**
+**Query parameters for `GET /api/v1/studysession`:**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
@@ -547,20 +564,20 @@ dotnet ef migrations list \
 | `page` | int | 1 | Page number |
 | `pageSize` | int | 10 | Results per page |
 
-### Dashboard — `/api/dashboard`
+### Dashboard — `/api/v1/dashboard`
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | `GET` | `/summary` | Bearer | Full analytics summary |
 
-### Settings — `/api/settings`
+### Settings — `/api/v1/settings`
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | `GET` | `/` | Bearer | Get user settings |
 | `PUT` | `/` | Bearer | Update settings |
 
-### Quotes — `/api/quotes`
+### Quotes — `/api/v1/quotes`
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
@@ -570,14 +587,14 @@ dotnet ef migrations list \
 
 ## API Response Format
 
-All endpoints return one of three structured response shapes.
+Responses with a body use the shapes below. Logout and the category and study session `DELETE` endpoints return `204 No Content`.
 
 ### Success — `ApiResponse<T>`
 
 ```json
 {
   "success": true,
-  "message": "Login successful.",
+  "message": "Login successful",
   "data": {
     "accessToken": "eyJhbGci...",
     "refreshToken": "d3f4a1b2...",
@@ -594,8 +611,8 @@ All endpoints return one of three structured response shapes.
   "success": false,
   "message": "Validation failed",
   "errors": {
-    "title": ["'Title' must not be empty."],
-    "notes": ["The length of 'Notes' must be 1000 characters or fewer."]
+    "Title": ["Title is required."],
+    "Notes": ["Notes must not exceed 1000 characters."]
   }
 }
 ```
@@ -605,22 +622,26 @@ All endpoints return one of three structured response shapes.
 ```json
 {
   "success": false,
-  "message": "A session is already active. Stop or pause it before starting a new one.",
+  "message": "User already has an active study session",
   "errors": null
 }
 ```
 
-### Paginated list — `PagedResponse<T>`
+### Paginated list — `ApiResponse<PagedResponse<T>>`
 
 ```json
 {
-  "items": [ "..." ],
-  "page": 1,
-  "pageSize": 10,
-  "totalCount": 47,
-  "totalPages": 5,
-  "hasNextPage": true,
-  "hasPreviousPage": false
+  "success": true,
+  "message": "Study sessions retrieved successfully",
+  "data": {
+    "items": [ "..." ],
+    "page": 1,
+    "pageSize": 10,
+    "totalCount": 47,
+    "totalPages": 5,
+    "hasNextPage": true,
+    "hasPreviousPage": false
+  }
 }
 ```
 
@@ -630,23 +651,12 @@ All endpoints return one of three structured response shapes.
 
 | Environment | Swagger UI | Health Check | OpenAPI JSON |
 |---|---|---|---|
-| Local | `http://localhost:5094/swagger` | `http://localhost:5094/health` | `http://localhost:5094/openapi/v1.json` |
+| Local (Development) | `http://localhost:5094/swagger` | `http://localhost:5094/health` | `http://localhost:5094/openapi/v1.json` |
 | Docker Compose | `http://localhost:5094/swagger` | `http://localhost:5094/health` | `http://localhost:5094/openapi/v1.json` |
 
 ### Health check response
 
-```json
-{
-  "status": "Healthy",
-  "totalDuration": "00:00:00.0123456",
-  "entries": {
-    "npgsql": {
-      "status": "Healthy",
-      "duration": "00:00:00.0098765"
-    }
-  }
-}
-```
+The endpoint returns plain text: `Healthy` with status 200, or `Unhealthy` with status 503 when PostgreSQL is unreachable.
 
 ---
 
@@ -660,15 +670,15 @@ Store both `accessToken` and `refreshToken` (e.g. `localStorage` or `httpOnly` c
 
 ### Automatic token refresh
 
-Intercept `401 Unauthorized` responses, call `POST /api/auth/refresh` with the stored `refreshToken`, replace both tokens atomically, and retry the original request. Implement this in a single Axios/fetch interceptor to avoid race conditions.
+Intercept `401 Unauthorized` responses, call `POST /api/v1/auth/refresh` with the stored `refreshToken`, replace both tokens atomically, and retry the original request. Implement this in a single Axios/fetch interceptor to avoid race conditions.
 
 ### CORS allowed origins
 
-The backend currently allows `http://localhost:5173` (Vite) and `http://localhost:3000` (CRA / Next.js). Add your production domain to the CORS configuration before deploying.
+The backend currently allows `http://localhost:5173` (Vite) and `http://localhost:3000` (CRA / Next.js). Add your production domain to the `FrontendPolicy` CORS policy in `Program.cs` before deploying.
 
 ### Reconstructing elapsed time on the client
 
-`GET /api/studysession/active` returns `startedAtUtc`, `pausedAtUtc`, `totalPausedMinutes`, and `status`. Use these to compute elapsed time without relying on local timer state:
+`GET /api/v1/studysession/active` returns `startedAtUtc`, `pausedAtUtc`, `totalPausedMinutes`, and `status`. Use these to compute elapsed time without relying on local timer state:
 
 ```
 elapsedSeconds =
@@ -678,19 +688,19 @@ elapsedSeconds =
 
 ### Dashboard polling
 
-`GET /api/dashboard/summary` is safe to call on window focus or after a session completes to refresh streaks and goal progress.
+`GET /api/v1/dashboard/summary` is safe to call on window focus or after a session completes to refresh streaks and goal progress.
 
 ### Settings initialisation
 
-`GET /api/settings` auto-creates default settings on first call — no separate POST is needed to initialise a new user's settings.
+`GET /api/v1/settings` auto-creates default settings on first call — no separate POST is needed to initialise a new user's settings.
 
 ### Motivational quotes
 
-`GET /api/quotes/random` requires no authentication and can be called on any public/splash screen.
+`GET /api/v1/quotes/random` requires no authentication and can be called on any public/splash screen.
 
 ### Pagination
 
-Use `page` and `pageSize` query parameters with `GET /api/studysession`. The `PagedResponse` includes `totalPages`, `hasNextPage`, and `hasPreviousPage` to drive pagination UI directly.
+Use `page` and `pageSize` query parameters with `GET /api/v1/studysession`. The `PagedResponse` includes `totalPages`, `hasNextPage`, and `hasPreviousPage` to drive pagination UI directly.
 
 ---
 
