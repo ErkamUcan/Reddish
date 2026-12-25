@@ -734,4 +734,8 @@ Reddish is an independent project built from the ground up with a genuine focus 
 
 While this repository houses that backend foundation, the true signature of Reddish lies in its UI and UX. I have poured dedicated artistic effort into its visual identity—including custom visuals carefully directed and refined alongside AI tools rather than generated blindly. Development is actively ongoing, picking up right where I left off, with a single glimpse of that visual side shared below.
 
+> **P.S.** Yes, I just said no autonomous agents. Then the README needed fixing. One agent was let in for that final cleanup (plus a few small config fixes), found out how out of date my docs were, and was politely shown the door. The backend is still my own work; the agent only did the paperwork. 🐾
+
 ![Reddish home screen: a red panda sitting on a flowery hillside at sunset, above cards for focus timer, weekly progress, study streak and quick journal](docs/images/reddish-ui-preview.webp)
+
+*This is a sample concept design showing the intended look and feel, not a screenshot of a finished frontend.*
