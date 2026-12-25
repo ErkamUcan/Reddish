@@ -373,7 +373,7 @@ The compose file reads JWT settings, database credentials and the PostgreSQL con
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Host=localhost;Port=5432;Database=reddish_db;Username=postgres;Password=<your-password>"
+    "DefaultConnection": "Host=localhost;Port=5432;Database=reddish_db;Username=postgres;Password=postgres"
   },
   "Jwt": {
     "Issuer": "ReddishApi",
@@ -445,7 +445,7 @@ cp .env.example .env
 
 Then edit `.env`:
 
-- Set `JWT_KEY` to a random value of **at least 32 characters**. The placeholder is too short for HMAC-SHA256, so register and login would fail with a 500 error.
+- Set `JWT_KEY` to your own random value of **at least 32 characters**. With a shorter key, register and login fail with a 500 error.
 - Set `POSTGRES_PASSWORD`, and use the same password in `CONNECTION_STRING`.
 
 ```bash
