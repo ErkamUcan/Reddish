@@ -723,3 +723,5 @@ dotnet test tests/Reddish.Tests/Reddish.Tests.csproj
 Reddish is an independent project built from the ground up with a genuine focus on learning. Rather than letting autonomous AI agents generate the codebase hands-off, I wrote the backend myself and worked extensively through AI chats to review, format, and refine my own code—getting real, hands-on experience with how each layer fits together.
 
 While this repository houses that backend foundation, the true signature of Reddish lies in its UI and UX. I have poured dedicated artistic effort into its visual identity—including custom visuals carefully directed and refined alongside AI tools rather than generated blindly. Development is actively ongoing, picking up right where I left off, with a single glimpse of that visual side shared below.
+
+![Reddish home screen: a red panda sitting on a flowery hillside at sunset, above cards for focus timer, weekly progress, study streak and quick journal](docs/images/reddish-ui-preview.webp)
