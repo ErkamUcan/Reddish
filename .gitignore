@@ -12,3 +12,4 @@ appsettings.Development.json
 
 logs/
 .env
+.claude/
